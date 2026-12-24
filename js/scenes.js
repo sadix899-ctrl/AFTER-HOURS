@@ -360,6 +360,180 @@ export const SCENES = {
       { t: 'l', w: 'hr', x: '“You showed up. That’s honestly all I ever wanted. Two cocoas and zero secrets tonight.”' },
       { t: 'end' }
     ]
+  },
+
+  // ---------- M5–M6 FINAL SPINE ----------
+  M5: {
+    who: null,
+    steps: [
+      { t: 'n', x: 'Rooftop Terrace, {slot}. Wind moves across the parapet. Everyone who matters on the ninth floor is looking for your signature—or your silence.' },
+      { t: 'n', x: 'Tomorrow morning (or Day 6 onward) the acquisition closes. What are you willing to lose?' },
+      { t: 'c', o: [
+        { l: 'Expose Row 44 to the regulators (Whistleblower).', fx: { main: 5, reputation: 10, suspicion: 15, flags: { finalChoice: 'whistleblower' }, log: 'Prepared the Row 44 dossier for external regulators.' }, j: 'M5_post' },
+        { l: 'Seal the discrepancy and protect the floor (Executive).', fx: { main: 5, trust: { boss: 10 }, reputation: 8, flags: { finalChoice: 'executive' }, log: 'Agreed to seal Row 44 and keep the ninth floor intact.' }, j: 'M5_post' },
+        { l: 'Walk away together before the ink dries (Escape — requires 55+ Affection with someone).', req: s => Math.max(s.chars?.boss?.aff ?? 0, s.chars?.rival?.aff ?? 0, s.chars?.hr?.aff ?? 0) >= 55, fx: { main: 5, stress: -10, flags: { finalChoice: 'escape' }, log: 'Chose to walk away from the ninth floor with someone who matters.' }, j: 'M5_post' },
+        { l: 'Keep your head down and ride out the buyout (Survivor).', fx: { main: 5, flags: { finalChoice: 'survivor' }, log: 'Decided to survive the merger quietly.' }, j: 'M5_post' }
+      ]}
+    ]
+  },
+
+  M5_post: {
+    who: null,
+    steps: [
+      { t: 'n', x: 'Your decision is locked in. By Day 6’s morning light (or the next dawn after Day 6), the ninth floor answers back.' },
+      { t: 'end' }
+    ]
+  },
+
+  M6: {
+    who: null,
+    steps: [
+      { t: 'n', x: 'Day {day}, 08:00. The glass doors part one last time. The merger team is already upstairs.' },
+      { t: 'n', x: 'Every late night, every quiet alliance, and every risk you took settles into the ledger.' },
+      { t: 'fx', fx: { main: 6, log: 'Reached the final reckoning on the ninth floor.' } },
+      { t: 'end' }
+    ]
+  },
+
+  // ---------- RANDOM EVENTS E1–E8 ----------
+  E1: {
+    who: 'hr',
+    steps: [
+      { t: 'n', x: 'Someone left a half-full cup on the edge of the pantry counter. It tips right as you walk past.' },
+      { t: 'c', o: [
+        { l: 'Catch it mid-air and wipe the rim.', fx: { energy: -4, aff: { hr: 4 }, log: 'Caught a coffee spill in the pantry.' } },
+        { l: 'Grab paper towels and clean up with Sadia.', fx: { stress: -3, aff: { hr: 5 }, trust: { hr: 2 } } }
+      ]},
+      { t: 'end' }
+    ]
+  },
+
+  E2: {
+    who: 'rival',
+    steps: [
+      { t: 'n', x: 'Riya’s chair squeaks across the open floor. She drops a marked-up printout onto your keyboard.' },
+      { t: 'l', w: 'rival', x: '“Your margin formula is off by two basis points. Fix it before Nusrat sees—or buy me espresso.”' },
+      { t: 'c', o: [
+        { l: 'Fix it cleanly and give her credit.', fx: { aff: { rival: 4 }, trust: { rival: 3 }, reputation: 2 } },
+        { l: 'Tease her back and bet an espresso on the close.', fx: { aff: { rival: 5 }, stress: -2 } }
+      ]},
+      { t: 'end' }
+    ]
+  },
+
+  E3: {
+    who: 'boss',
+    steps: [
+      { t: 'n', x: 'Nusrat steps out of her glass office holding two black coffees—and hands one to you without breaking stride.' },
+      { t: 'l', w: 'boss', x: '“Look busy for the visitors from upstairs. Loyalty is half posture, half nerve.”' },
+      { t: 'c', o: [
+        { l: 'Take the cup and fall into step beside her.', fx: { trust: { boss: 4 }, aff: { boss: 3 }, energy: 6 } },
+        { l: 'Thank her quietly and return to your deck.', fx: { trust: { boss: 3 }, reputation: 2 } }
+      ]},
+      { t: 'end' }
+    ]
+  },
+
+  E4: {
+    who: null,
+    steps: [
+      { t: 'n', x: 'Under your keyboard sits an unsigned sticky note—just two words in neat ink: “Check Row 44.”' },
+      { t: 'c', o: [
+        { l: 'Pocket the note carefully.', fx: { flags: { note: true }, suspicion: 2, reputation: 2 } },
+        { l: 'Shred it and clear your desk.', fx: { suspicion: -3, stress: -2 } }
+      ]},
+      { t: 'end' }
+    ]
+  },
+
+  E5: {
+    who: 'hr',
+    steps: [
+      { t: 'n', x: 'Rooftop dusk paints the glass towers copper. Sadia leans on the rail with two paper cups.' },
+      { t: 'l', w: 'hr', x: '“Five minutes off the clock. No titles, no forms. Promise?”' },
+      { t: 'c', o: [
+        { l: 'Stay for the quiet sunset.', fx: { aff: { hr: 5 }, stress: -7 } },
+        { l: 'Ask how she is really holding up.', fx: { aff: { hr: 4 }, trust: { hr: 4 }, stress: -5 } }
+      ]},
+      { t: 'end' }
+    ]
+  },
+
+  E6: {
+    who: 'rival',
+    steps: [
+      { t: 'n', x: 'Riya slides a USB stick under your notebook when nobody is looking.' },
+      { t: 'l', w: 'rival', x: '“My backup reconciliation sheet. If you go into that server room, don’t go in blind.”' },
+      { t: 'c', o: [
+        { l: 'Take it and nod once.', fx: { flags: { riyaNumbers: true }, trust: { rival: 5 }, aff: { rival: 4 } } },
+        { l: 'Tell her you’ll return it before midnight.', fx: { flags: { riyaNumbers: true }, trust: { rival: 6 } } }
+      ]},
+      { t: 'end' }
+    ]
+  },
+
+  E7: {
+    who: null,
+    steps: [
+      { t: 'n', x: 'The lobby guard pauses over the turnstile log, eyeing your late-hour badge swipes.' },
+      { t: 'c', o: [
+        { l: 'Offer an easy smile and mention the Friday merger deck.', fx: { suspicion: -5, reputation: 1 } },
+        { l: 'Keep walking briskly and avoid eye contact.', fx: { suspicion: 4, stress: 2 } }
+      ]},
+      { t: 'end' }
+    ]
+  },
+
+  E8: {
+    who: 'rival',
+    steps: [
+      { t: 'n', x: 'Past 20:00 on the open floor, two cooling pizza boxes sit beside the printer.' },
+      { t: 'l', w: 'rival', x: '“Overtime fuel. Grab a slice before HR claims it’s team-building.”' },
+      { t: 'c', o: [
+        { l: 'Share a slice and trade audit theories.', fx: { energy: 10, stress: -4, aff: { rival: 4 } } },
+        { l: 'Grab a slice and bring one to Sadia too.', fx: { energy: 8, aff: { rival: 2, hr: 3 } } }
+      ]},
+      { t: 'end' }
+    ]
+  }
+};
+
+export const ENDINGS = {
+  whistleblower: {
+    id: 'whistleblower',
+    title: 'Whistleblower',
+    subtitle: 'Truth over silence',
+    epilogue: 'You handed the Row 44 logs to the regulators before the merger ink dried. The buyout collapsed in forty-eight hours. Your desk is gone—but your name stays clean, and the people who stood with you never forgot who held the line.'
+  },
+  executive: {
+    id: 'executive',
+    title: 'The Ninth Floor',
+    subtitle: 'Legacy preserved',
+    epilogue: 'Working shoulder to shoulder with Nusrat, you closed the variance behind closed doors and saved the floor from gutting. Power has a quiet price, yet late at night behind the glass, she still pours two black coffees.'
+  },
+  escape: {
+    id: 'escape',
+    title: 'After Hours',
+    subtitle: 'Chose each other',
+    epilogue: 'You left your badge on the turnstile and walked out into the night air—not alone. Whatever the acquiring firm builds on the ninth floor tomorrow, the two of you kept what actually mattered.'
+  },
+  burnout: {
+    id: 'burnout',
+    title: 'Burnout',
+    subtitle: 'Loss state — Exhaustion',
+    epilogue: 'Too many midnight spreadsheets, too little air. Your hands finally stopped moving over the keyboard on the ninth floor, and HR called you a cab home. Some prices aren’t meant to be paid in silence.'
+  },
+  scapegoat: {
+    id: 'scapegoat',
+    title: 'Scapegoat',
+    subtitle: 'Loss state — Compromised',
+    epilogue: 'Suspicion crossed the line before you had cover. By morning, Row 44 had only one name attached to it—yours—and your badge stopped working at the lobby turnstile.'
+  },
+  survivor: {
+    id: 'survivor',
+    title: 'Survivor',
+    subtitle: 'Another Monday',
+    epilogue: 'Day 8 came and went. The merger closed, faces shifted, and Row 44 vanished into a footnote. You kept your desk and your paycheck—though sometimes after hours, you still wonder what might have changed.'
   }
 };
 
