@@ -1,51 +1,85 @@
 import { SLOTS, CLOCKS } from './time.js';
+import { el } from './util.js';
+import { storyMarkerRoom } from './actions.js';
 import { ROOMS } from './schedule.js';
 
 function objectiveText(state) {
-  if (state.main === 0) return 'Read the Project Halcyon email at Your Desk.';
-  if (state.main === 1) return 'Attend the Merger Briefing in the Conference Room (Afternoon+).';
-  if (state.main === 2) return 'Pull the audit logs in the Server Room (Night or Spare Badge).';
-  if (state.main === 3 && !state.flags?.confided) return 'Confide Row 44 proof to Nusrat, Sadia, or Riya.';
-  if (state.main === 4) return 'Head to the Rooftop Terrace (Evening+) to make your final call.';
-  if (state.main >= 5) return 'Reach Day 6+ morning for the final merger reckoning.';
-  return 'Survive the week on the ninth floor.';
+  switch (state.main) {
+    case 0: return 'Check your Desk inbox for the Project Halcyon email.';
+    case 1: return 'Attend the Halcyon briefing in the Conference Room (Afternoon+).';
+    case 2: return 'Pull the Row 44 audit logs in the Server Room (Night or Spare Badge).';
+    case 3: return 'Confide the truth in Nusrat (CEO Office) or Sadia (HR Office).';
+    case 4: return 'Head to the Rooftop (Evening+) to make your final call.';
+    default: return 'Survive the merger week through Friday.';
+  }
 }
 
-export function refreshHUD(state) {
-  if (typeof document === 'undefined' || !state) return;
+function makeBar(label, value, fillClass) {
+  return el('div', { class: 'bar-item' }, [
+    el('div', { class: 'bar-head' }, [
+      el('span', { class: 'bar-label', text: label }),
+      el('span', { class: 'bar-val', text: `${value}%` })
+    ]),
+    el('div', { class: 'bar-track' }, [
+      el('div', { class: `bar-fill ${fillClass}`, style: `width:${value}%` })
+    ])
+  ]);
+}
 
-  const setTxt = (id, txt) => {
-    const node = document.getElementById(id);
-    if (node) node.textContent = String(txt);
-  };
-  const setBar = (valId, barId, val) => {
-    setTxt(valId, val);
-    const bar = document.getElementById(barId);
-    if (bar) bar.style.width = `${Math.max(0, Math.min(100, val))}%`;
-  };
-
-  setTxt('hud-day', `DAY ${state.day} / 8`);
-  setTxt('hud-clock', CLOCKS[state.slot] || '08:00');
-  setTxt('hud-slot', SLOTS[state.slot] || 'Morning');
-  setTxt('hud-room', ROOMS[state.location]?.name || state.location);
-  setTxt('hud-money', `$${state.money}`);
-
-  setBar('val-energy', 'bar-energy', state.energy);
-  setBar('val-rep', 'bar-rep', state.reputation);
-  setBar('val-stress', 'bar-stress', state.stress);
-  setBar('val-susp', 'bar-susp', state.suspicion);
-
-  setTxt('hud-objective-text', objectiveText(state));
-
-  const muteBtn = document.getElementById('btn-mute');
-  if (muteBtn) {
-    const on = state.settings?.audio !== false;
-    muteBtn.textContent = on ? '🔊' : '🔇';
-    muteBtn.setAttribute('aria-label', on ? 'Mute audio' : 'Unmute audio');
-  }
+export function refreshHUD(state, handlers) {
+  const hud = document.getElementById('hud');
+  if (!hud) return;
 
   const tint = document.getElementById('phase-tint');
   if (tint) {
-    tint.className = `phase-${state.slot ?? 0}`;
+    tint.className = `phase-${state.slot}`;
   }
+
+  hud.replaceChildren();
+
+  const row = el('div', { class: 'hud-row' }, [
+    el('div', { class: 'hud-time' }, [
+      el('span', { class: 'clock-mono', text: `DAY ${state.day}/8 · ${CLOCKS[state.slot]}` }),
+      el('span', { class: 'chip', text: SLOTS[state.slot] }),
+      el('span', { class: 'chip chip-teal', text: `$${state.money}` })
+    ]),
+    el('div', { class: 'hud-bars' }, [
+      makeBar('Energy', state.energy, 'fill-green'),
+      makeBar('Rep', state.reputation, 'fill-blue'),
+      makeBar('Stress', state.stress, 'fill-amber'),
+      makeBar('Suspicion', state.suspicion, 'fill-crimson')
+    ]),
+    el('div', { class: 'hud-actions' }, [
+      el('button', { class: 'btn-icon', type: 'button', text: 'Map', onClick: () => handlers.onMap?.() }),
+      el('button', { class: 'btn-icon', type: 'button', text: 'Flowchart', onClick: () => handlers.onWalkthrough?.() }),
+      el('button', { class: 'btn-icon', type: 'button', text: 'Journal', onClick: () => handlers.onJournal?.() }),
+      el('button', { class: 'btn-icon', type: 'button', text: 'Shop', onClick: () => handlers.onShop?.() }),
+      el('button', { class: 'btn-icon', type: 'button', text: 'Bag', onClick: () => handlers.onBag?.() }),
+      el('button', {
+        class: 'btn-icon',
+        type: 'button',
+        'aria-label': 'Toggle fullscreen',
+        text: '⛶',
+        onClick: () => handlers.onFullscreen?.()
+      }),
+      el('button', {
+        class: 'btn-icon',
+        type: 'button',
+        'aria-label': 'Toggle audio',
+        text: state.settings.audio ? '🔊' : '🔇',
+        onClick: () => handlers.onToggleMute?.()
+      }),
+      el('button', { class: 'btn-icon', type: 'button', text: '⚙', 'aria-label': 'Settings', onClick: () => handlers.onSettings?.() })
+    ])
+  ]);
+
+  const targetRoom = storyMarkerRoom(state);
+  const targetLabel = targetRoom && ROOMS[targetRoom] ? ROOMS[targetRoom].name : 'Ninth Floor';
+  const objBanner = el('div', { class: 'hud-objective' }, [
+    el('span', { class: 'chip chip-amber', text: `OBJ · ${targetLabel}` }),
+    el('span', { text: objectiveText(state) })
+  ]);
+
+  hud.appendChild(row);
+  hud.appendChild(objBanner);
 }

@@ -8,7 +8,7 @@ export function applyActionCost(state, delta) {
   const mult = DIFFICULTY[state?.settings?.diff] || DIFFICULTY.normal;
   const out = { ...delta };
   if (typeof out.energy === 'number' && out.energy < 0) {
-    out.energy = Math.round(out.energy * mult.drain);
+    out.energy = -Math.round(Math.abs(out.energy) * mult.drain);
   }
   if (typeof out.money === 'number' && out.money > 0) {
     out.money = Math.round(out.money * mult.gain);
@@ -27,24 +27,23 @@ export function moodTier(affection) {
 }
 
 export function evaluateEnding(state) {
-  if (!state) return null;
-
-  // Loss states ALWAYS checked first (SYSTEMS §10)
-  if (state.stress >= 100 || (state.energy <= 0 && state.stress >= 85)) {
+  if (state.flags?.loss_burnout || state.stress >= 100 || (state.energy <= 0 && state.stress >= 85)) {
     return 'burnout';
   }
-  if (state.suspicion >= 100) {
+  if (state.flags?.loss_exposed || state.suspicion >= 100) {
     return 'scapegoat';
   }
-
-  // Explicit M5/M6 finalChoice overrides Day 8 fallback
   const fc = state.flags?.finalChoice;
-  if (fc && (state.main >= 6 || state.day >= 6)) {
+  if (fc === 'whistleblower' || fc === 'executive' || fc === 'escape' || fc === 'survivor') {
     return fc;
   }
-
-  // Day 8 fallback evaluation
-  if (state.day >= 8) {
+  const readyForDayEnd =
+    state.day >= 10
+      ? (Boolean(state.flags?.ch10_complete) || !state.flags?.ch9_complete)
+      : state.day === 9
+        ? (Boolean(state.flags?.ch9_complete) && !state.flags?.ch10_begun && false)
+        : (state.day >= 8 && !state.flags?.day7 && !state.flags?.ch8_complete);
+  if (readyForDayEnd) {
     if (state.reputation >= 60 && (state.chars?.boss?.trust ?? 0) >= 60) {
       return 'executive';
     }
@@ -58,6 +57,5 @@ export function evaluateEnding(state) {
     }
     return 'survivor';
   }
-
   return null;
 }

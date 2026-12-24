@@ -15,9 +15,8 @@ describe('scene runner', () => {
     });
     runner.openScene('M1', () => {});
     assert.equal(runner.isOpen(), true);
-    runner.advance(); // step 0 -> 1
-    runner.advance(); // step 1 -> 2
-    runner.advance(); // step 2 -> 3 (choice)
+    runner.advance(); // moves from first narration to second narration
+    runner.advance(); // moves to choice
     const stepBefore = runner.currentStep();
     assert.equal(stepBefore.t, 'c');
     runner.advance(); // must NOT skip choice step

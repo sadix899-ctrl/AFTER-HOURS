@@ -9,22 +9,18 @@ export function newDay(state) {
   state.energy = clamp(state.energy + 46, 0, 100);
   state.stress = clamp(state.stress - 9, 0, 100);
   state.suspicion = clamp(state.suspicion - 5, 0, 100);
-  addLog(state, `Day ${state.day} began. Rested and back on the ninth floor.`);
+  addLog(state, `Day ${state.day} begins. Recovered energy.`);
 }
 
 export function spendSlot(state, count = 1) {
-  let rolledDay = false;
-  for (let i = 0; i < count; i++) {
-    if (state.slot >= 3) {
-      newDay(state);
-      rolledDay = true;
-    } else {
-      state.slot += 1;
-    }
+  state.slot += count;
+  if (state.slot >= SLOTS.length) {
+    newDay(state);
+    return { rolledDay: true };
   }
-  return { rolledDay };
+  return { rolledDay: false };
 }
 
 export function canEndDay(state) {
-  return (state?.slot ?? 0) >= 2;
+  return state.slot >= 2;
 }
