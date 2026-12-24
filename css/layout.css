@@ -1,0 +1,185 @@
+/* UI_RULES §5, §6, §8: App shell, phase tint, responsive grids */
+
+#phase-tint {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  transition: background-color 200ms ease-out;
+  background-color: transparent;
+}
+#phase-tint.phase-0 { background-color: rgba(229, 174, 74, 0.06); }
+#phase-tint.phase-1 { background-color: rgba(91, 155, 213, 0.04); }
+#phase-tint.phase-2 { background-color: rgba(224, 121, 140, 0.08); }
+#phase-tint.phase-3 { background-color: rgba(10, 12, 16, 0.45); }
+
+.app-shell {
+  position: relative;
+  z-index: 2;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 16px 20px 40px;
+}
+
+.screen {
+  display: none;
+  animation: screenIn 200ms ease-out;
+}
+.screen.is-active {
+  display: block;
+}
+
+@keyframes screenIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* HUD */
+#hud {
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+#hud.is-hidden { display: none; }
+
+.hud-inner {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 10px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.hud-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.hud-time {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.hud-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.hud-bars {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(120px, 1fr)) auto;
+  gap: 12px;
+  align-items: center;
+}
+
+.hud-objective {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-top: 6px;
+  border-top: 1px solid var(--line-soft);
+  font-size: 13px;
+  color: var(--dim);
+}
+
+/* Title Screen */
+.title-wrap {
+  max-width: 900px;
+  margin: 32px auto;
+  text-align: center;
+}
+.title-kicker {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--mute);
+  margin-bottom: 8px;
+}
+.title-heading {
+  font-family: var(--font-display);
+  font-size: clamp(36px, 6vw, 56px);
+  line-height: 1.08;
+  margin: 0 auto 12px;
+  color: var(--ink);
+  font-weight: 600;
+  display: inline-block;
+  border-bottom: 2px solid var(--teal);
+  padding-bottom: 8px;
+}
+.title-sub {
+  max-width: 560px;
+  margin: 12px auto 28px;
+  color: var(--dim);
+  font-size: 15px;
+}
+.title-cast {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+  margin-bottom: 28px;
+  text-align: left;
+}
+.title-btns {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* 2-col Map & Location */
+.two-col {
+  display: grid;
+  grid-template-columns: 1.55fr 1fr;
+  gap: 16px;
+  align-items: start;
+}
+
+.loc-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+
+/* Responsive */
+@media (max-width: 899px) {
+  .two-col,
+  .title-cast {
+    grid-template-columns: 1fr;
+  }
+  .hud-bars {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 599px) {
+  .app-shell {
+    padding: 12px 12px 32px;
+  }
+  .hud-inner {
+    padding: 10px 12px;
+  }
+  .hud-bars {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .dlg-portrait {
+    display: none !important;
+  }
+  body {
+    font-size: 14px;
+  }
+}

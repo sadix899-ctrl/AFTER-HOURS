@@ -1,0 +1,91 @@
+/* UI_RULES §1–3: Exact flat palette, typography, geometry, scrollbar, reduced motion */
+:root {
+  --bg: #12151A;
+  --surface: #1A1F26;
+  --surface-2: #222831;
+  --line: #2E3540;
+  --line-soft: #262C35;
+  --ink: #ECEFF4;
+  --dim: #A9B1BD;
+  --mute: #71798A;
+  --teal: #3AB8A8;
+  --teal-hover: #4CC9B9;
+  --crimson: #D4506A;
+  --amber: #E5AE4A;
+  --rose: #E0798C;
+  --blue: #5B9BD5;
+  --green: #4CAF7D;
+  --on-accent: #0E1418;
+
+  --success: var(--green);
+  --warning: var(--amber);
+  --danger: var(--crimson);
+  --info: var(--blue);
+
+  --char-boss: var(--teal);
+  --char-rival: var(--crimson);
+  --char-hr: var(--amber);
+
+  --font-display: "Fraunces", "Iowan Old Style", Georgia, serif;
+  --font-body: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --r-sm: 3px;
+  --r-md: 6px;
+  --r-lg: 8px;
+  --r-pill: 20px;
+
+  --shadow-hairline: 0 1px 0 rgba(0, 0, 0, 0.35);
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.55;
+  min-height: 100vh;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+:focus-visible {
+  outline: 2px solid var(--teal);
+  outline-offset: 2px;
+}
+
+/* Flat custom scrollbar */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--teal) var(--surface);
+}
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: var(--surface);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--teal);
+  border-radius: var(--r-lg);
+  border: 2px solid var(--surface);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--rose);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

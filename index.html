@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AFTER HOURS: Ninth Floor</title>
+  <link rel="stylesheet" href="css/tokens.css" />
+  <link rel="stylesheet" href="css/layout.css" />
+  <link rel="stylesheet" href="css/components.css" />
+</head>
+<body>
+  <div id="phase-tint" aria-hidden="true"></div>
+
+  <header id="hud" class="is-hidden" aria-label="Status HUD">
+    <div class="hud-inner">
+      <div class="hud-top">
+        <div class="hud-time">
+          <span id="hud-day" class="chip">DAY 1 / 8</span>
+          <span id="hud-clock" class="chip">08:00</span>
+          <span id="hud-slot" class="chip">Morning</span>
+          <span id="hud-room" class="chip">Lobby</span>
+        </div>
+        <div class="hud-actions">
+          <button id="btn-map" class="btn-icon" type="button" title="Floor Map">Map</button>
+          <button id="btn-journal" class="btn-icon" type="button" title="Journal &amp; Gallery">Journal</button>
+          <button id="btn-shop" class="btn-icon" type="button" title="Company Shop">Shop</button>
+          <button id="btn-bag" class="btn-icon" type="button" title="Inventory &amp; Gifts">Bag</button>
+          <button id="btn-mute" class="btn-icon" type="button" aria-label="Toggle audio">🔊</button>
+          <button id="btn-settings" class="btn-icon" type="button" title="Settings">Settings</button>
+        </div>
+      </div>
+
+      <div class="hud-bars">
+        <div class="stat-bar">
+          <div class="stat-bar__head"><span class="stat-bar__label">Energy</span><span id="val-energy" class="stat-bar__val">100</span></div>
+          <div class="stat-bar__track"><div id="bar-energy" class="stat-bar__fill fill-energy"></div></div>
+        </div>
+        <div class="stat-bar">
+          <div class="stat-bar__head"><span class="stat-bar__label">Reputation</span><span id="val-rep" class="stat-bar__val">20</span></div>
+          <div class="stat-bar__track"><div id="bar-rep" class="stat-bar__fill fill-rep"></div></div>
+        </div>
+        <div class="stat-bar">
+          <div class="stat-bar__head"><span class="stat-bar__label">Stress</span><span id="val-stress" class="stat-bar__val">10</span></div>
+          <div class="stat-bar__track"><div id="bar-stress" class="stat-bar__fill fill-stress"></div></div>
+        </div>
+        <div class="stat-bar">
+          <div class="stat-bar__head"><span class="stat-bar__label">Suspicion</span><span id="val-susp" class="stat-bar__val">5</span></div>
+          <div class="stat-bar__track"><div id="bar-susp" class="stat-bar__fill fill-susp"></div></div>
+        </div>
+        <span id="hud-money" class="chip">$80</span>
+      </div>
+
+      <div class="hud-objective">
+        <span class="tag-story">Objective</span>
+        <span id="hud-objective-text">Check your inbox at your desk.</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="app-shell">
+    <section id="screen-title" class="screen" aria-label="Title Screen"></section>
+    <section id="screen-map" class="screen" aria-label="Floor Map"></section>
+    <section id="screen-location" class="screen" aria-label="Current Room"></section>
+    <section id="screen-ending" class="screen" aria-label="Ending Screen"></section>
+  </main>
+
+  <div id="dialogue-overlay" class="scrim" role="dialog" aria-modal="true" aria-label="Dialogue">
+    <div class="dlg-box" id="dlg-box">
+      <div class="dlg-portrait" id="dlg-portrait" aria-hidden="true"></div>
+      <div class="dlg-main">
+        <div class="dlg-head">
+          <span class="dlg-speaker" id="dlg-speaker"></span>
+          <span class="chip" id="dlg-role"></span>
+        </div>
+        <div class="dlg-media" id="dlg-media" hidden></div>
+        <div class="dlg-text" id="dlg-text"></div>
+        <div class="dlg-choices" id="dlg-choices"></div>
+        <div class="dlg-hint" id="dlg-hint">Click or press Space / Enter to continue</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-overlay" class="scrim" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="modal-title" class="serif-h2">Modal</h2>
+        <button id="modal-close" class="btn-icon" type="button" aria-label="Close modal">✕</button>
+      </div>
+      <div id="modal-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <div id="toast-root" aria-live="polite"></div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
