@@ -1,0 +1,618 @@
+// ============================================================
+// CHAPTER 1 – ARRIVAL
+// episode: 'ch1'
+// Main flag progressed: main = 1
+// ============================================================
+
+const SCENES = {
+
+  // ---------- DAY START / ORIENTATION ----------
+  ch1_day1_start: {
+    who: null,
+    episode: 'ch1',
+    location: 'lobby',
+    trigger: { type: 'dayStart', day: 1 },
+    requires: {},
+    once: true,
+    steps: [
+      { t: 'n', x: 'The glass doors of Apex Dynamics slide open. First day.' },
+      { t: 'n', x: 'Your new ID badge is still warm from the printer.' },
+      { t: 'fx', fx: { energy: 80, money: 120, stress: 10, flags: { day1: true } } },
+      { t: 'l', w: null, x: 'Receptionist: “Welcome. Orientation packet is on the counter. Boss wants you upstairs by 9:15.”' },
+      { t: 'c', o: [
+        { l: 'Take the packet and head up', fx: { item: 'orientation_packet' }, j: 'ch1_elevator' },
+        { l: 'Ask where the break room is first', j: 'ch1_ask_break' }
+      ]}
+    ]
+  },
+
+  ch1_ask_break: {
+    who: null,
+    episode: 'ch1',
+    location: 'lobby',
+    trigger: { type: 'talk' },
+    requires: { flags: { day1: true } },
+    once: false,
+    steps: [
+      { t: 'l', w: null, x: 'Receptionist: “Second floor, left of the elevators. Coffee’s free. Water too.”' },
+      { t: 'fx', fx: { flags: { know_breakroom: true } } },
+      { t: 'jump', j: 'ch1_elevator' }
+    ]
+  },
+
+  ch1_elevator: {
+    who: null,
+    episode: 'ch1',
+    location: 'elevator',
+    trigger: { type: 'enter' },
+    requires: {},
+    once: false,
+    steps: [
+      { t: 'n', x: 'The elevator is quiet. Soft jazz plays from a hidden speaker.' },
+      { t: 'c', o: [
+        { l: 'Go to open office floor', j: 'ch1_office_enter' },
+        { l: 'Go straight to Boss’s office', j: 'ch1_boss_door' },
+        { l: 'Find HR first', j: 'ch1_hr_door' }
+      ]}
+    ]
+  },
+
+  // ---------- OPEN OFFICE ----------
+  ch1_office_enter: {
+    who: null,
+    episode: 'ch1',
+    location: 'office',
+    trigger: { type: 'enter' },
+    requires: {},
+    once: false,
+    steps: [
+      { t: 'n', x: 'Rows of standing desks. Soft keyboard clicks. Someone laughs quietly near the windows.' },
+      { t: 'fx', fx: { flags: { visited_office: true } } },
+      { t: 'c', o: [
+        { l: 'Find your assigned desk', j: 'ch1_desk' },
+        { l: 'Look for the Rival', j: 'ch1_rival_spot' },
+        { l: 'Head to break room', j: 'ch1_breakroom' },
+        { l: 'Go back to elevator', j: 'ch1_elevator' }
+      ]}
+    ]
+  },
+
+  ch1_desk: {
+    who: null,
+    episode: 'ch1',
+    location: 'desk',
+    trigger: { type: 'enter' },
+    requires: {},
+    once: false,
+    steps: [
+      { t: 'n', x: 'Your name is already on a small card. Monitor, keyboard, one empty drawer.' },
+      { t: 'n', x: 'A sticky note reads: “Welcome. Login is on the whiteboard.”' },
+      { t: 'fx', fx: { flags: { found_desk: true }, energy: -5 } },
+      { t: 'c', o: [
+        { l: 'Sit and log in', j: 'ch1_login' },
+        { l: 'Look around for people', j: 'ch1_office_enter' },
+        { l: 'Go get coffee first', j: 'ch1_breakroom' }
+      ]}
+    ]
+  },
+
+  ch1_login: {
+    who: null,
+    episode: 'ch1',
+    location: 'desk',
+    trigger: { type: 'action' },
+    requires: { flags: { found_desk: true } },
+    once: true,
+    steps: [
+      { t: 'n', x: 'System accepts the temporary password. A calendar invite pops up: “Orientation – Boss’s office, 9:15.”' },
+      { t: 'fx', fx: { flags: { logged_in: true }, main: 1 } },
+      { t: 'l', w: null, x: 'You still have a few minutes.' },
+      { t: 'jump', j: 'ch1_office_enter' }
+    ]
+  },
+
+  // ---------- RIVAL FIRST MEETING ----------
+  ch1_rival_spot: {
+    who: 'rival',
+    episode: 'ch1',
+    location: 'office',
+    trigger: { type: 'talk' },
+    requires: {},
+    once: false,
+    steps: [
+      { t: 'n', x: 'A sharp-dressed figure leans against a standing desk, arms crossed.' },
+      { t: 'l', w: 'rival', x: '“New blood. Took them long enough to fill the seat.”' },
+      { t: 'c', o: [
+        { l: '“Nice to meet you too.”', j: 'ch1_rival_polite' },
+        { l: '“You must be the welcoming committee.”', j: 'ch1_rival_sarcastic' },
+        { l: 'Just nod and walk past', j: 'ch1_office_enter' }
+      ]}
+    ]
+  },
+
+  ch1_rival_polite: {
+    who: 'rival',
+    episode: 'ch1',
+    location: 'office',
+    trigger: { type: 'talk' },
+    requires: {},
+    once: true,
+    steps: [
+      { t: 'l', w: 'rival', x: '“Name’s Alex. I sit two desks over. Don’t slow the team down.”' },
+      { t: 'fx', fx: { aff: { rival: 5 }, flags: { met_rival: true } } },
+      { t: 'l', w: 'rival', x: '“Coffee’s in the break room if you need it. Don’t take the last of the good beans.”' },
+      { t: 'jump', j: 'ch1_office_enter' }
+    ]
+  },
+
+  ch1_rival_sarcastic: {
+    who: 'rival',
+    episode: 'ch1',
+    location: 'office',
+    trigger: { type: 'talk' },
+    requires: {},
+    once: true,
+    steps: [
+      { t: 'l', w: 'rival', x: '“Cute. I’m Alex. Try to keep up.”' },
+      { t: 'fx', fx: { aff: { rival: 3 }, stress: 2, flags: { met_rival: true } } },
+      { t: 'l', w: 'rival', x: '“Orientation’s with the boss. Don’t be late.”' },
+      { t: 'jump', j: 'ch1_office_enter' }
+    ]
+  },
+
+  // ---------- BREAK ROOM + ITEMS ----------
+  ch1_breakroom: {
+    who: null,
+    episode: 'ch1',
+    location: 'breakroom',
+    trigger: { type: 'enter' },
+    requires: {},
+    once: false,
+    steps: [
+      { t: 'n', x: 'Clean counters, a fancy coffee machine, a fridge full of labeled containers.' },
+      { t: 'fx', fx: { flags: { visited_breakroom: true } } },
+      { t: 'c', o: [
+        { l: 'Make coffee', j: 'ch1_make_coffee' },
+        { l: 'Grab a water bottle', j: 'ch1_grab_water' },
+        { l: 'Just stand and breathe', j: 'ch1_break_breathe' },
+        { l: 'Leave', j: 'ch1_office_enter' }
+      ]}
+    ]
+  },
+
+  ch1_make_coffee: {
+    who: null,
+    episode: 'ch1',
+    location: 'breakroom',
+    trigger: { type: 'action' },
+    requires: {},
+    once: false,
+    steps: [
+      { t: 'n', x: 'The machine hisses. Dark roast fills the cup.' },
+      { t: 'fx', fx: { item: 'coffee', energy: 15, stress: -5 } },
+      { t: 'l', w: null, x: 'You feel a little more awake.' },
+      { t: 'jump', j: 'ch1_breakroom' }
+    ]
+  },
+
+  ch1_grab_water: {
+    who: null,
+    episode: 'ch1',
+    location: 'breakroom',
+    trigger: { type: 'action' },
+    requires: {},
+    once: false,
+    steps: [
+      { t: 'n', x: 'Cold bottle from the back of the fridge.' },
+      { t: 'fx', fx: { item: 'water', energy: 5 } },
+      { t: 'jump', j: 'ch1_breakroom' }
+    ]
+  },
+
+  ch1_break_breathe: {
+    who: null,
+    episode: 'ch1',
+    location: 'breakroom',
+    trigger: { type: 'action' },
+    requires: {},
+    once: false,
+    steps: [
+      { t: 'n', x: 'You lean against the counter and let the quiet settle.' },
+      { t: 'fx', fx: { stress: -8, energy: 5 } },
+      { t: 'jump', j: 'ch1_breakroom' }
+    ]
+  },
+
+  // ---------- BOSS FIRST MEETING ----------
+  ch1_boss_door: {
+    who: null,
+    episode: 'ch1',
+    location: 'boss',
+    trigger: { type: 'enter' },
+    requires: {},
+    once: false,
+    steps: [
+      { t: 'n', x: 'The door is half open. A low voice is finishing a call.' },
+      { t: 'c', o: [
+        { l: 'Knock and wait', j: 'ch1_boss_knock' },
+        { l: 'Wait outside a moment', j: 'ch1_boss_wait' },
+        { l: 'Come back later', j: 'ch1_elevator' }
+      ]}
+    ]
+  },
+
+  ch1_boss_knock: {
+    who: 'boss',
+    episode: 'ch1',
+    location: 'boss',
+    trigger: { type: 'talk' },
+    requires: {},
+    once: true,
+    steps: [
+      { t: 'l', w: 'boss', x: '“Come in. Close the door.”' },
+      { t: 'n', x: 'The office is sparse. One plant. One framed photo turned face-down.' },
+      { t: 'l', w: 'boss', x: '“You’re the new hire. On time. Good.”' },
+      { t: 'fx', fx: { flags: { met_boss: true }, aff: { boss: 5 } } },
+      { t: 'l', w: 'boss', x: '“I’m Morgan. I expect clean work and no surprises. Questions?”' },
+      { t: 'c', o: [
+        { l: '“What’s the priority this week?”', j: 'ch1_boss_priority' },
+        { l: '“Anything I should know about the team?”', j: 'ch1_boss_team' },
+        { l: '“No questions yet.”', j: 'ch1_boss_none' }
+      ]}
+    ]
+  },
+
+  ch1_boss_wait: {
+    who: null,
+    episode: 'ch1',
+    location: 'boss',
+    trigger: { type: 'action' },
+    requires: {},
+    once: false,
+    steps: [
+      { t: 'n', x: 'You wait. The call ends. A chair scrapes.' },
+      { t: 'l', w: 'boss', x: '“You can come in now.”' },
+      { t: 'jump', j: 'ch1_boss_knock' }
+    ]
+  },
+
+  ch1_boss_priority: {
+    who: 'boss',
+    episode: 'ch1',
+    location: 'boss',
+    trigger: { type: 'talk' },
+    requires: { flags: { met_boss: true } },
+    once: true,
+    steps: [
+      { t: 'l', w: 'boss', x: '“Client deck for Friday. Alex has the data. You’ll clean the narrative.”' },
+      { t: 'fx', fx: { aff: { boss: 3 }, flags: { know_task: true } } },
+      { t: 'l', w: 'boss', x: '“Don’t make me chase you for updates.”' },
+      { t: 'jump', j: 'ch1_boss_end_meet' }
+    ]
+  },
+
+  ch1_boss_team: {
+    who: 'boss',
+    episode: 'ch1',
+    location: 'boss',
+    trigger: { type: 'talk' },
+    requires: { flags: { met_boss: true } },
+    once: true,
+    steps: [
+      { t: 'l', w: 'boss', x: '“Alex is fast and competitive. HR—Sam—handles the soft side. Use both.”' },
+      { t: 'fx', fx: { aff: { boss: 2 }, flags: { know_team: true } } },
+      { t: 'jump', j: 'ch1_boss_end_meet' }
+    ]
+  },
+
+  ch1_boss_none: {
+    who: 'boss',
+    episode: 'ch1',
+    location: 'boss',
+    trigger: { type: 'talk' },
+    requires: { flags: { met_boss: true } },
+    once: true,
+    steps: [
+      { t: 'l', w: 'boss', x: '“Then get settled. Door’s open if something’s actually important.”' },
+      { t: 'fx', fx: { aff: { boss: 1 } } },
+      { t: 'jump', j: 'ch1_boss_end_meet' }
+    ]
+  },
+
+  ch1_boss_end_meet: {
+    who: 'boss',
+    episode: 'ch1',
+    location: 'boss',
+    trigger: { type: 'talk' },
+    requires: {},
+    once: true,
+    steps: [
+      { t: 'l', w: 'boss', x: '“That’s all for now. Welcome to the floor.”' },
+      { t: 'fx', fx: { main: 1, flags: { orientation_done: true } } },
+      { t: 'jump', j: 'ch1_elevator' }
+    ]
+  },
+
+  // ---------- HR FIRST MEETING ----------
+  ch1_hr_door: {
+    who: null,
+    episode: 'ch1',
+    location: 'hr',
+    trigger: { type: 'enter' },
+    requires: {},
+    once: false,
+    steps: [
+      { t: 'n', x: 'A small office with soft lighting and a bowl of mints on the desk.' },
+      { t: 'c', o: [
+        { l: 'Knock', j: 'ch1_hr_knock' },
+        { l: 'Come back later', j: 'ch1_elevator' }
+      ]}
+    ]
+  },
+
+  ch1_hr_knock: {
+    who: 'hr',
+    episode: 'ch1',
+    location: 'hr',
+    trigger: { type: 'talk' },
+    requires: {},
+    once: true,
+    steps: [
+      { t: 'l', w: 'hr', x: '“Oh—hi! You must be the new start. I’m Sam, HR.”' },
+      { t: 'n', x: 'Sam smiles easily and gestures to the chair.' },
+      { t: 'fx', fx: { flags: { met_hr: true }, aff: { hr: 8 } } },
+      { t: 'l', w: 'hr', x: '“Everything feel okay so far? Orientation can be a lot.”' },
+      { t: 'c', o: [
+        { l: '“A little nervous, honestly.”', j: 'ch1_hr_nervous' },
+        { l: '“I’m good. Just getting the layout.”', j: 'ch1_hr_fine' },
+        { l: '“Boss already gave me a task.”', j: 'ch1_hr_task' }
+      ]}
+    ]
+  },
+
+  ch1_hr_nervous: {
+    who: 'hr',
+    episode: 'ch1',
+    location: 'hr',
+    trigger: { type: 'talk' },
+    requires: {},
+    once: true,
+    steps: [
+      { t: 'l', w: 'hr', x: '“That’s normal. First days always are. My door’s open if you need to vent.”' },
+      { t: 'fx', fx: { aff: { hr: 5 }, stress: -5, trust: { hr: 5 } } },
+      { t: 'l', w: 'hr', x: '“There’s coffee downstairs. And the good snacks are in the top cabinet—don’t tell anyone I said that.”' },
+      { t: 'jump', j: 'ch1_hr_end' }
+    ]
+  },
+
+  ch1_hr_fine: {
+    who: 'hr',
+    episode: 'ch1',
+    location: 'hr',
+    trigger: { type: 'talk' },
+    requires: {},
+    once: true,
+    steps: [
+      { t: 'l', w: 'hr', x: '“Perfect. If anything feels off later, just say. We’re a small team.”' },
+      { t: 'fx', fx: { aff: { hr: 3 }, trust: { hr: 3 } } },
+      { t: 'jump', j: 'ch1_hr_end' }
+    ]
+  },
+
+  ch1_hr_task: {
+    who: 'hr',
+    episode: 'ch1',
+    location: 'hr',
+    trigger: { type: 'talk' },
+    requires: {},
+    once: true,
+    steps: [
+      { t: 'l', w: 'hr', x: '“Already? Morgan doesn’t waste time. You’ll be fine.”' },
+      { t: 'fx', fx: { aff: { hr: 2 }, trust: { hr: 2 } } },
+      { t: 'l', w: 'hr', x: '“Come find me if the workload starts stacking too high.”' },
+      { t: 'jump', j: 'ch1_hr_end' }
+    ]
+  },
+
+  ch1_hr_end: {
+    who: 'hr',
+    episode: 'ch1',
+    location: 'hr',
+    trigger: { type: 'talk' },
+    requires: {},
+    once: true,
+    steps: [
+      { t: 'l', w: 'hr', x: '“Welcome aboard. Really.”' },
+      { t: 'fx', fx: { flags: { hr_welcome: true } } },
+      { t: 'jump', j: 'ch1_elevator' }
+    ]
+  },
+
+  // ---------- RANDOM EVENTS (E1 style) ----------
+  ch1_event_coffee_spill: {
+    who: null,
+    episode: 'ch1',
+    location: 'breakroom',
+    trigger: { type: 'enter', chance: 0.3 },
+    requires: { flags: { visited_breakroom: true }, oncePerDay: true },
+    once: false,
+    steps: [
+      { t: 'n', x: 'Someone left a half-full cup on the edge of the counter. It tips as you pass.' },
+      { t: 'c', o: [
+        { l: 'Catch it', fx: { energy: -5, flags: { helped_spill: true } }, j: 'ch1_spill_caught' },
+        { l: 'Let it fall and clean up', fx: { stress: 3 }, j: 'ch1_spill_clean' },
+        { l: 'Ignore it', j: 'ch1_breakroom' }
+      ]}
+    ]
+  },
+
+  ch1_spill_caught: {
+    who: null,
+    episode: 'ch1',
+    location: 'breakroom',
+    trigger: { type: 'action' },
+    requires: {},
+    once: true,
+    steps: [
+      { t: 'n', x: 'You catch the cup. Only a little coffee hits the floor.' },
+      { t: 'l', w: 'rival', x: '“Nice reflexes. Maybe you won’t be dead weight after all.”' },
+      { t: 'fx', fx: { aff: { rival: 4 } } },
+      { t: 'jump', j: 'ch1_breakroom' }
+    ]
+  },
+
+  ch1_spill_clean: {
+    who: null,
+    episode: 'ch1',
+    location: 'breakroom',
+    trigger: { type: 'action' },
+    requires: {},
+    once: true,
+    steps: [
+      { t: 'n', x: 'You grab paper towels and wipe the mess.' },
+      { t: 'l', w: 'hr', x: '“Thanks for handling that. You’re already making the place better.”' },
+      { t: 'fx', fx: { aff: { hr: 4 }, stress: -2 } },
+      { t: 'jump', j: 'ch1_breakroom' }
+    ]
+  },
+
+  ch1_event_whiteboard: {
+    who: null,
+    episode: 'ch1',
+    location: 'office',
+    trigger: { type: 'enter', chance: 0.25 },
+    requires: { flags: { visited_office: true }, oncePerDay: true },
+    once: false,
+    steps: [
+      { t: 'n', x: 'The team whiteboard has a new note in neat handwriting: “New hire – ask me if lost. – Sam”' },
+      { t: 'fx', fx: { stress: -3, flags: { saw_whiteboard: true } } },
+      { t: 'jump', j: 'ch1_office_enter' }
+    ]
+  },
+
+  // ---------- SHORT REPEATABLE TALKS ----------
+  ch1_talk_rival_short: {
+    who: 'rival',
+    episode: 'ch1',
+    location: 'office',
+    trigger: { type: 'talk' },
+    requires: { flags: { met_rival: true } },
+    once: false,
+    steps: [
+      { t: 'l', w: 'rival', x: '“Still finding your bearings?”' },
+      { t: 'c', o: [
+        { l: '“Getting there.”', fx: { aff: { rival: 1 } }, j: 'ch1_office_enter' },
+        { l: '“Any tips?”', j: 'ch1_rival_tip' },
+        { l: '“Not really in the mood.”', j: 'ch1_office_enter' }
+      ]}
+    ]
+  },
+
+  ch1_rival_tip: {
+    who: 'rival',
+    episode: 'ch1',
+    location: 'office',
+    trigger: { type: 'talk' },
+    requires: {},
+    once: false,
+    steps: [
+      { t: 'l', w: 'rival', x: '“Don’t volunteer for extra work on day one. And the good coffee is the dark roast.”' },
+      { t: 'fx', fx: { aff: { rival: 2 } } },
+      { t: 'jump', j: 'ch1_office_enter' }
+    ]
+  },
+
+  ch1_talk_hr_short: {
+    who: 'hr',
+    episode: 'ch1',
+    location: 'hr',
+    trigger: { type: 'talk' },
+    requires: { flags: { met_hr: true } },
+    once: false,
+    steps: [
+      { t: 'l', w: 'hr', x: '“How’s the first day treating you?”' },
+      { t: 'c', o: [
+        { l: '“Busy but okay.”', fx: { aff: { hr: 1 } }, j: 'ch1_elevator' },
+        { l: '“A bit overwhelming.”', j: 'ch1_hr_support' },
+        { l: '“Fine. Thanks for asking.”', j: 'ch1_elevator' }
+      ]}
+    ]
+  },
+
+  ch1_hr_support: {
+    who: 'hr',
+    episode: 'ch1',
+    location: 'hr',
+    trigger: { type: 'talk' },
+    requires: {},
+    once: false,
+    steps: [
+      { t: 'l', w: 'hr', x: '“That’s fair. Breathe. You’re allowed to take it slow today.”' },
+      { t: 'fx', fx: { aff: { hr: 3 }, stress: -6, trust: { hr: 2 } } },
+      { t: 'jump', j: 'ch1_elevator' }
+    ]
+  },
+
+  ch1_talk_boss_short: {
+    who: 'boss',
+    episode: 'ch1',
+    location: 'boss',
+    trigger: { type: 'talk' },
+    requires: { flags: { met_boss: true } },
+    once: false,
+    steps: [
+      { t: 'l', w: 'boss', x: '“Need something?”' },
+      { t: 'c', o: [
+        { l: '“Just checking in.”', fx: { aff: { boss: 1 } }, j: 'ch1_boss_checkin' },
+        { l: '“Nothing. Sorry to bother.”', j: 'ch1_elevator' }
+      ]}
+    ]
+  },
+
+  ch1_boss_checkin: {
+    who: 'boss',
+    episode: 'ch1',
+    location: 'boss',
+    trigger: { type: 'talk' },
+    requires: {},
+    once: false,
+    steps: [
+      { t: 'l', w: 'boss', x: '“Good. Keep the updates short when you have them.”' },
+      { t: 'fx', fx: { aff: { boss: 1 } } },
+      { t: 'jump', j: 'ch1_elevator' }
+    ]
+  },
+
+  // ---------- END OF DAY GATE ----------
+  ch1_day1_end: {
+    who: null,
+    episode: 'ch1',
+    location: 'lobby',
+    trigger: { type: 'action', slot: 4 },
+    requires: { flags: { orientation_done: true } },
+    once: true,
+    steps: [
+      { t: 'n', x: 'The office lights begin to dim. Most people have left.' },
+      { t: 'n', x: 'First day done. You still have the orientation packet in your bag.' },
+      { t: 'fx', fx: { flags: { ch1_complete: true }, main: 1, log: 'Completed first day orientation.' } },
+      { t: 'c', o: [
+        { l: 'Head home', j: 'ch1_home' }
+      ]}
+    ]
+  },
+
+  ch1_home: {
+    who: null,
+    episode: 'ch1',
+    location: 'home',
+    trigger: { type: 'enter' },
+    requires: { flags: { ch1_complete: true } },
+    once: true,
+    steps: [
+      { t: 'n', x: 'Your apartment is quiet. The city hums outside the window.' },
+      { t: 'n', x: 'Tomorrow the real work starts.' },
+      { t: 'fx', fx: { energy: 100, stress: -10, flags: { day: 2 } } },
+      { t: 'end' }
+    ]
+  }
+};
